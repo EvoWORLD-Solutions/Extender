@@ -1,0 +1,4 @@
+<meta name=viewport content='width=device-width'><body style='font:18px sans-serif;margin:12px'>
+<p>Typing test</p><input id=a style='font-size:22px;width:95%' placeholder='tap here'><p id=o>events:</p>
+<textarea id=b rows=3 style='font-size:20px;width:95%'></textarea>
+<script>var n=0;['a','b'].forEach(function(i){var e=document.getElementById(i);['focus','input','compositionstart','compositionend','blur'].forEach(function(t){e.addEventListener(t,function(v){o.textContent=(++n)+' '+i+' '+t+' "'+e.value+'" h='+innerHeight})})})</script>

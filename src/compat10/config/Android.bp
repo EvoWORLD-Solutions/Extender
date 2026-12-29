@@ -1,0 +1,9 @@
+// Config app (KitKat side): setting of each Android 10 app. compat10.config in system_server (router module) keep it
+android_app {
+    name: "Compat10Config",
+    srcs: ["src/**/*.java"],
+    sdk_version: "19",
+    min_sdk_version: "19",
+    optimize: { enabled: false },
+    dex_preopt: { enabled: false },
+}

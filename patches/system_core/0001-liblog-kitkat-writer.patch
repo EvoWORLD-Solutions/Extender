@@ -1,0 +1,119 @@
+diff --git a/liblog/Android.bp b/liblog/Android.bp
+index da475cb..75e7454 100644
+--- a/liblog/Android.bp
++++ b/liblog/Android.bp
+@@ -38,6 +38,7 @@ liblog_target_sources = [
+     "pmsg_writer.cpp",
+     "logd_reader.cpp",
+     "logd_writer.cpp",
++    "kk_writer.cpp",
+ ]
+ 
+ cc_library_headers {
+diff --git a/liblog/config_write.cpp b/liblog/config_write.cpp
+index d454379..af0d01b 100644
+--- a/liblog/config_write.cpp
++++ b/liblog/config_write.cpp
+@@ -57,8 +57,10 @@ void __android_log_config_write() {
+ #if (FAKE_LOG_DEVICE == 0)
+     extern struct android_log_transport_write logdLoggerWrite;
+     extern struct android_log_transport_write pmsgLoggerWrite;
++    extern struct android_log_transport_write kkLoggerWrite;
+ 
+     __android_log_add_transport(&__android_log_transport_write, &logdLoggerWrite);
++    __android_log_add_transport(&__android_log_transport_write, &kkLoggerWrite); /* compat10 */
+     __android_log_add_transport(&__android_log_persist_write, &pmsgLoggerWrite);
+ #else
+     extern struct android_log_transport_write fakeLoggerWrite;
+diff --git a/liblog/kk_writer.cpp b/liblog/kk_writer.cpp
+new file mode 100644
+index 0000000..0bba9ed
+--- /dev/null
++++ b/liblog/kk_writer.cpp
+@@ -0,0 +1,86 @@
++/*
++ * compat10: writes to KitKat's /dev/log devices when there is no logd. The payload (priority, tag, message, or a
++ * binary event) has the same format as logd's; the kernel driver adds pid, tid and time itself.
++ */
++#include <errno.h>
++#include <fcntl.h>
++#include <stdatomic.h>
++#include <sys/types.h>
++#include <sys/uio.h>
++#include <unistd.h>
++
++#include "log_portability.h"
++#include "logger.h"
++
++#define KK_MAX_PAYLOAD 4076
++
++static int kkAvailable(log_id_t logId);
++static int kkOpen();
++static void kkClose();
++static int kkWrite(log_id_t logId, struct timespec* ts, struct iovec* vec, size_t nr);
++
++struct android_log_transport_write kkLoggerWrite = {
++    .node = {&kkLoggerWrite.node, &kkLoggerWrite.node},
++    .context.priv = NULL,
++    .name = "kitkat",
++    .available = kkAvailable,
++    .open = kkOpen,
++    .close = kkClose,
++    .write = kkWrite,
++};
++
++static const char* const kDevices[] = {"/dev/log/main", "/dev/log/radio", "/dev/log/events", "/dev/log/system"};
++#define KK_DEVICES 4
++static atomic_int gFds[KK_DEVICES] = {-1, -1, -1, -1};
++
++static int deviceOf(log_id_t logId) {
++  if (logId == LOG_ID_CRASH) return LOG_ID_MAIN; /* KitKat has no crash buffer */
++  return logId >= LOG_ID_MAIN && logId <= LOG_ID_SYSTEM ? (int)logId : -1;
++}
++
++static int kkAvailable(log_id_t logId) {
++  int d = deviceOf(logId);
++  if (d < 0) return -EINVAL;
++  if (access("/dev/socket/logdw", F_OK) == 0) return -EBADF;
++  return access(kDevices[d], W_OK) == 0 ? 0 : -EBADF;
++}
++
++/* log_init_lock assumed */
++static int kkOpen() {
++  int usable = 0;
++  for (int i = 0; i < KK_DEVICES; i++) {
++    if (atomic_load(&gFds[i]) < 0) {
++      atomic_store(&gFds[i], TEMP_FAILURE_RETRY(open(kDevices[i], O_WRONLY | O_CLOEXEC)));
++    }
++    if (atomic_load(&gFds[i]) >= 0) usable++;
++  }
++  return usable ? 0 : -ENODEV;
++}
++
++static void kkClose() {
++  for (int i = 0; i < KK_DEVICES; i++) {
++    int fd = atomic_exchange(&gFds[i], -1);
++    if (fd >= 0) close(fd);
++  }
++}
++
++static int kkWrite(log_id_t logId, struct timespec*, struct iovec* vec, size_t nr) {
++  int d = deviceOf(logId);
++  if (d < 0) return -EINVAL;
++  int fd = atomic_load(&gFds[d]);
++  if (fd < 0) return -EBADF;
++
++  struct iovec newVec[nr];
++  size_t i, size = 0;
++  for (i = 0; i < nr; i++) {
++    newVec[i] = vec[i];
++    size += vec[i].iov_len;
++    if (size > KK_MAX_PAYLOAD) {
++      newVec[i].iov_len -= size - KK_MAX_PAYLOAD;
++      if (newVec[i].iov_len) i++;
++      break;
++    }
++  }
++  ssize_t ret = TEMP_FAILURE_RETRY(writev(fd, newVec, i));
++  return ret < 0 ? -errno : (int)ret;
++}

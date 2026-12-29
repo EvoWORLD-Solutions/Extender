@@ -1,0 +1,37 @@
+<resources>
+    <string name="description">Starts the apps listed in /data/compat10/route.txt with Android 10. Does nothing without that file.</string>
+    <!-- KitKat installer: which system run app that can run on both -->
+    <string name="installer_choose_title">Please choose installer zygote</string>
+    <string name="installer_choice_art">API 29 ART</string>
+    <string name="installer_choice_dalvik">API 19 DALVIK</string>
+    <string name="installer_choice_not_saved">The choice could not be saved</string>
+
+    <!-- KitKat installer: extra button after install -->
+    <string name="config_installer_button">Config</string>
+
+    <!-- same permissions as action in prompt_message ("... is trying to %2$s.") -->
+    <string name="act_storage">read and change your files and media</string>
+    <string name="act_media_location">read the location saved in your photos</string>
+    <string name="act_background_location">get your position while in the background</string>
+    <string name="act_activity">track your physical activity</string>
+    <string name="act_body_sensors">read body sensors</string>
+    <string name="act_calendar">read and change your calendar</string>
+    <string name="act_accounts">read the accounts on the phone</string>
+    <string name="act_phone_numbers">read your phone numbers</string>
+    <string name="act_answer_calls">answer calls</string>
+    <string name="act_receive_sms">receive SMS and MMS</string>
+    <string name="act_outgoing_calls">see and redirect outgoing calls</string>
+    <string name="act_voicemail">add voicemail</string>
+    <string name="act_sip">make internet (SIP) calls</string>
+    <string name="act_overlay">draw over other apps</string>
+    <string name="act_write_settings">change system settings</string>
+    <string name="act_install_apps">install other apps</string>
+
+    <!-- our prompt for newer permissions. same words as MediaTek one, so both look same -->
+    <string name="prompt_title">Security warning</string>
+    <string name="prompt_message">%1$s is trying to %2$s.</string>
+    <string name="prompt_countdown">(Deny automatically after %1$s seconds.)</string>
+    <string name="prompt_dont_ask">Do not remind again.</string>
+    <string name="prompt_allow">Allow</string>
+    <string name="prompt_deny">Deny</string>
+</resources>

@@ -1,0 +1,3 @@
+# copy to server.conf (git ignore it) and write your Linux server, where Android source is and build run
+BUILD_HOST=user@example.com
+BUILD_PORT=22

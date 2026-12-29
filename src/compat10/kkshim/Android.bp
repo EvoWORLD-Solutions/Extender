@@ -1,0 +1,33 @@
+// adapter for phone's KitKat PowerVR files. installed in vendor directory of the tree, only
+// "sphal" linker namespace search there. so Android 10 code never see these small libraries
+cc_defaults {
+    name: "compat10_kkshim_defaults",
+    cflags: ["-Wall", "-Werror"],
+    relative_install_path: "compat10drv",
+    stl: "none",
+}
+
+// every driver file need libcutils, so all replacement symbols are here
+cc_library_shared {
+    name: "compat10_kk_libcutils",
+    defaults: ["compat10_kkshim_defaults"],
+    stem: "libcutils",
+    srcs: ["kkshim.cpp", "guiext.cpp"],
+    shared_libs: ["liblog", "libhardware", "libdl"],
+}
+
+cc_defaults {
+    name: "compat10_kkshim_empty",
+    defaults: ["compat10_kkshim_defaults"],
+    srcs: ["empty.c"],
+}
+
+cc_library_shared { name: "compat10_kk_libutils", defaults: ["compat10_kkshim_empty"], stem: "libutils" }
+cc_library_shared { name: "compat10_kk_libui", defaults: ["compat10_kkshim_empty"], stem: "libui" }
+cc_library_shared { name: "compat10_kk_libgui", defaults: ["compat10_kkshim_empty"], stem: "libgui" }
+cc_library_shared { name: "compat10_kk_libgui_ext", defaults: ["compat10_kkshim_empty"], stem: "libgui_ext" }
+cc_library_shared { name: "compat10_kk_libged", defaults: ["compat10_kkshim_empty"], stem: "libged" }
+cc_library_shared { name: "compat10_kk_libcorkscrew", defaults: ["compat10_kkshim_empty"], stem: "libcorkscrew" }
+// encoder parts. MediaTek picture converter (libdpframework.so) is linked to them, but does not use them for convert
+cc_library_shared { name: "compat10_kk_libvcodecdrv", defaults: ["compat10_kkshim_empty"], stem: "libvcodecdrv" }
+cc_library_shared { name: "compat10_kk_libvcodec_utility", defaults: ["compat10_kkshim_empty"], stem: "libvcodec_utility" }

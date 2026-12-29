@@ -1,0 +1,3 @@
+# build_startread.sh: build src/compat10/startread in phone's Debian chroot -> /data/local/tmp/startread
+cd "$(dirname "${BASH_SOURCE[0]}")/.."; export MSYS_NO_PATHCONV=1; adb push src/compat10/startread/startread.c /data/local/tmp/startread.c >/dev/null
+adb shell "su -c 'cp /data/local/tmp/startread.c /data/local/debian/tmp/ && PATH=/usr/bin:/bin:/usr/sbin:/sbin /system/xbin/busybox chroot /data/local/debian /usr/bin/gcc -O2 -static -pthread -Wall -o /tmp/startread /tmp/startread.c 2>&1 | head -20; cp /data/local/debian/tmp/startread /data/local/tmp/startread && chmod 755 /data/local/tmp/startread && echo STARTREAD_OK; rm -f /data/local/debian/tmp/startread* /data/local/tmp/startread.c'"

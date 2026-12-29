@@ -1,0 +1,6 @@
+cc_binary {
+    name: "compat10_gltest",
+    srcs: ["gltest.cpp"],
+    cflags: ["-Wall", "-Werror", "-DGL_GLEXT_PROTOTYPES", "-DEGL_EGLEXT_PROTOTYPES"],
+    shared_libs: ["libEGL", "libGLESv2", "libvndksupport", "liblog", "libui", "libutils"],
+}

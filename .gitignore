@@ -1,0 +1,15 @@
+# your build server
+vps/server.conf
+# made by docs/BUILD.md, only for your phone
+phone/seapp_contexts
+phone/compat10_propgen
+# build output, and files that belong to other companies
+*.apk
+*.so
+*.ko
+*.jar
+*.tgz
+*.img
+__pycache__/
+results/
+phone/apps/

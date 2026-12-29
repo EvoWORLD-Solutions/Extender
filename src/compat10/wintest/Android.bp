@@ -1,0 +1,6 @@
+cc_binary {
+    name: "compat10_wintest",
+    srcs: ["wintest.cpp"],
+    cflags: ["-Wall", "-Werror"],
+    shared_libs: ["libEGL", "libGLESv2", "libgui", "libui", "libbinder", "libutils", "libcutils", "liblog"],
+}

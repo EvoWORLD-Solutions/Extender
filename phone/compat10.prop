@@ -1,0 +1,66 @@
+# values for Android 10 program, instead of KitKat ones (our bionic read this, only inside /data/compat10)
+ro.build.version.sdk=29
+ro.build.version.release=10
+ro.build.version.codename=REL
+ro.build.version.all_codenames=REL
+ro.build.version.preview_sdk=0
+ro.build.version.preview_sdk_fingerprint=REL
+ro.build.version.min_supported_target_sdk=23
+ro.build.version.security_patch=2019-09-05
+# fingerprint must fit SDK 29 / release 10. KitKat one say 4.4.2/KOT49H, some apps check this mismatch
+# brand/product/device (alps/L901/L901) and user/release-keys are KitKat's. only version and build id are real Android 10 id
+ro.build.fingerprint=alps/L901/L901:10/QP1A.190711.020/5891938:user/release-keys
+ro.build.id=QP1A.190711.020
+ro.build.display.id=QP1A.190711.020
+ro.build.version.incremental=5891938
+ro.product.cpu.abilist=armeabi-v7a,armeabi
+ro.product.cpu.abilist32=armeabi-v7a,armeabi
+ro.product.cpu.abilist64=
+ro.zygote=zygote32
+# two SIM slot (KkTelephony)
+persist.radio.multisim.config=dsds
+ro.treble.enabled=false
+ro.debuggable=0
+ro.secure=1
+dalvik.vm.heapstartsize=8m
+dalvik.vm.heapgrowthlimit=192m
+dalvik.vm.heapsize=512m
+dalvik.vm.heaptargetutilization=0.75
+dalvik.vm.heapminfree=512k
+dalvik.vm.heapmaxfree=8m
+dalvik.vm.usejit=true
+dalvik.vm.usejitprofiles=true
+dalvik.vm.appimageformat=lz4
+dalvik.vm.isa.arm.variant=cortex-a15
+dalvik.vm.isa.arm.features=default
+dalvik.vm.dex2oat-Xms=64m
+dalvik.vm.dex2oat-Xmx=512m
+dalvik.vm.image-dex2oat-Xms=64m
+dalvik.vm.image-dex2oat-Xmx=64m
+dalvik.vm.stack-trace-dir=/data/anr
+ro.dalvik.vm.native.bridge=0
+# GPU driver loaded in zygote can leave file open, then zygote stop at first fork. later try without this line
+ro.zygote.disable_gl_preload=true
+# for first app test: log call without translator. remove before speed test
+compat10.trace=1
+# same as stock phone with locked bootloader (Config app, Root). no app need the real unlocked value
+ro.boot.verifiedbootstate=green
+ro.boot.flash.locked=1
+ro.boot.vbmeta.device_state=locked
+ro.boot.veritymode=enforcing
+ro.adb.secure=1
+media.settings.xml=/system/etc/media_profiles_V1_0.xml
+# USB mode of stock phone, debugging off. KitKat say mtp,adb and root checker read persist.sys.usb.config
+persist.sys.usb.config=mtp
+sys.usb.config=mtp
+sys.usb.state=mtp
+# verified boot 2.0, same as Android 10 phone (goes with locked bootloader above)
+ro.boot.avb_version=1.1
+ro.boot.vbmeta.avb_version=1.1
+# stock phone: bootloader locked, debugging off. KitKat say adbd running, adb over Wi-Fi on port 5555, boot mode unknown
+# empty value = "not set". KitKat adb still work, only Android 10 process see these
+sys.oem_unlock_allowed=0
+init.svc.adbd=stopped
+service.adb.tcp.port=
+service.adb.root=
+ro.bootmode=normal

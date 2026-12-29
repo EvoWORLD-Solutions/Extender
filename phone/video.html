@@ -1,0 +1,10 @@
+<!doctype html><meta name=viewport content="width=device-width"><style>body{margin:8px;font:16px sans-serif}video{width:100%;background:#ccc}pre{white-space:pre-wrap}</style>
+<video id=v playsinline controls muted loop></video><button id=snd>Sound on</button><pre id=o></pre><script>
+var f=location.search.slice(1)||'h264.mp4',v=document.getElementById('v'),o=document.getElementById('o'),last=0,t0=performance.now(),stats='',note='';
+function show(){o.textContent=f+'\n'+note+stats;}
+v.onerror=function(){note+='ERROR '+v.error.code+' '+v.error.message+'\n';console.log('VIDEO '+note);show()};
+v.onplaying=function(){note+='playing after '+Math.round(performance.now()-t0)+' ms, '+v.videoWidth+'x'+v.videoHeight+'\n';show()};
+setInterval(function(){var q=v.getVideoPlaybackQuality();stats='time '+v.currentTime.toFixed(1)+' s, '+(q.totalVideoFrames-last)+' frames in 1 s, dropped '+q.droppedVideoFrames+' of '+q.totalVideoFrames;last=q.totalVideoFrames;console.log('VIDEO '+f+' '+stats);show()},1000);
+document.getElementById('snd').onclick=function(){v.muted=false};
+v.src=f;v.play().catch(function(e){note+='play: '+e+'\n';console.log('VIDEO '+note);show()});
+</script>

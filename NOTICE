@@ -1,0 +1,17 @@
+Extender (called "compat10" in the source code)
+Copyright 2026 EvoWORLD.RO
+
+Initial concept: kfh83
+
+Licensed under the Apache License 2.0 (LICENSE), except src/compat10/filecache, a Linux kernel module under the GNU GPL
+version 2 (src/compat10/filecache/LICENSE).
+
+The changes in vps/patch_*.py, vps/SurfaceView_kitkat.java and patches/ apply to, and quote parts of, the Android Open Source
+Project (android-10.0.0_r47), Copyright The Android Open Source Project, Apache License 2.0. src/compat10/router's
+ApkSignatureV2.java follows AOSP's ApkSignatureSchemeV2Verifier. The change to external/skia applies to Skia, Copyright
+Google Inc., BSD-style licence.
+
+src/compat10/xposed_api only declares the classes of the Xposed framework API that the module is compiled against.
+
+This project contains no files of MediaTek, Imagination Technologies, Zopo or Google's apps, and is not connected with them.
+All names belong to their owners.

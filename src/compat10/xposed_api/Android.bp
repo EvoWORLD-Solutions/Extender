@@ -1,0 +1,6 @@
+// only Xposed API names our module use. compile only, real class is in phone's XposedBridge.jar
+java_library {
+    name: "compat10-xposed-api",
+    srcs: ["src/**/*.java"],
+    sdk_version: "19",
+}

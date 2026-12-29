@@ -1,0 +1,9 @@
+// first real app: installed in KitKat, run by Android 10. KitKat installer refuse minSdk > 19
+android_app {
+    name: "Compat10Hello",
+    srcs: ["src/**/*.java"],
+    sdk_version: "current",
+    min_sdk_version: "19",
+    optimize: { enabled: false },
+    dex_preopt: { enabled: false },
+}

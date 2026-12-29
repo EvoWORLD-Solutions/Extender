@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- texts of Config app -->
+<resources>
+    <!-- app list -->
+    <string name="config_app_name">Config Apps</string>
+    <string name="config_list_title">Modern Zygote Apps</string>
+    <string name="config_list_empty">Sorry, no apps :(</string>
+
+    <!-- dark or light for all Android 10 apps, above the list -->
+    <string name="config_theme_title">System theme</string>
+    <string name="config_theme_light">Light</string>
+    <string name="config_theme_dark">Dark</string>
+
+    <!-- page of one app -->
+    <string name="config_section_permissions">Permissions</string>
+    <string name="config_perm_allowed">Allowed</string>
+    <string name="config_perm_denied">Denied</string>
+    <string name="config_perm_ask">Ask every time</string>
+    <string name="config_perm_mtk_note">Some permissions handle by MediaTek App Permissions</string>
+    <string name="config_open_mtk_manager">Open MediaTek App Permissions</string>
+    <string name="config_restart_note">Must restart application</string>
+
+    <!-- video, only for apps in KkVideo -->
+    <string name="config_video_h264">Prefer H.264 video (hardware)</string>
+    <string name="config_video_h264_summary">Less battery use, fixed quality</string>
+
+    <!-- other look for single app -->
+    <string name="config_skin_musically">musical.ly look</string>
+    <string name="config_skin_musically_summary">Old 2017 icons, hearts and splash screen. Restart the app to apply.</string>
+    <string name="config_skin_instagram">Instagram 2016 look</string>
+    <string name="config_skin_instagram_summary">Old blue bar, icons, posts, stories and chat. Restart the app to apply.</string>
+    <string name="config_skin_kiwi">Holo Look</string>
+    <string name="config_skin_kiwi_summary">Top bar, menu and suggestions like the old Android browser. Restart Kiwi after changing.</string>
+
+    <!-- status bar -->
+    <string name="config_statusbar_clear">Allow transparent status bar</string>
+    <string name="config_statusbar_clear_summary">Off: status bar is always black</string>
+
+    <!-- background, services, root -->
+    <string name="config_section_background">Background</string>
+    <string name="config_background_allow">Allow running in the background</string>
+    <string name="config_background_summary">Stop when leave app</string>
+    <string name="config_section_services">Services</string>
+    <string name="config_services_empty">No services</string>
+    <string name="config_service_running">Running</string>
+    <string name="config_service_blocked">Blocked</string>
+    <string name="config_section_root">Root</string>
+    <string name="config_root_su">su allowed</string>
+    <string name="config_root_clean">Clean stock device</string>
+    <string name="config_root_summary">Clean hides su and other root files from the app</string>
+    <string name="config_force_stop">Force stop</string>
+
+    <!-- compile app again -->
+    <string name="config_aot_button">Optimize AOT</string>
+    <string name="config_aot_busy">Please wait building code</string>
+    <string name="config_aot_done">Done building code</string>
+    <string name="config_aot_failed">Fail build code</string>
+    <string name="config_aot_never">Not optimized ever</string>
+    <!-- %s = size in MB, e.g. 68.9 -->
+    <string name="config_aot_size">Optimized %sMB machine code</string>
+
+    <!-- newer permissions (Android 10), MediaTek manager does not have them: name in list -->
+    <string name="perm_storage">Files and media (storage)</string>
+    <string name="perm_media_location">Location saved in your photos</string>
+    <string name="perm_background_location">Location while the app is in the background</string>
+    <string name="perm_activity">Physical activity (step counting)</string>
+    <string name="perm_body_sensors">Body sensors</string>
+    <string name="perm_calendar">Calendar</string>
+    <string name="perm_accounts">Accounts on the phone</string>
+    <string name="perm_phone_numbers">Your phone numbers</string>
+    <string name="perm_answer_calls">Answer calls</string>
+    <string name="perm_receive_sms">Receive SMS and MMS</string>
+    <string name="perm_outgoing_calls">See and redirect outgoing calls</string>
+    <string name="perm_voicemail">Voicemail</string>
+    <string name="perm_sip">Internet (SIP) calls</string>
+    <string name="perm_overlay">Draw over other apps</string>
+    <string name="perm_write_settings">Change system settings</string>
+    <string name="perm_install_apps">Install other apps</string>
+
+    <!-- split apps (BundleActivity) -->
+    <string name="bundle_title">Install app bundle</string>
+    <string name="bundle_preparing">Preparing %1$s…</string>
+    <string name="bundle_not_bundle">This file is not an app bundle</string>
+    <string name="bundle_encrypted">This bundle is encrypted and cannot be opened</string>
+    <string name="bundle_no_parts">This bundle has no version for this phone</string>
+    <string name="bundle_bad_signature">The parts of this bundle are not signed by the same developer</string>
+    <string name="bundle_failed">The bundle could not be prepared</string>
+    <string name="config_location_title">Location from Wi-Fi and cell towers</string>
+    <string name="config_location_summary">Uses BeaconDB instead of Google. Sends nearby Wi-Fi addresses and the cell tower number to it.</string>
+</resources>

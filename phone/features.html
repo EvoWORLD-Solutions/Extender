@@ -1,0 +1,53 @@
+<!doctype html><meta name=viewport content='width=device-width'>
+<style>pre{white-space:pre-wrap;word-break:break-all}body{font:15px sans-serif;margin:8px}button,input,select,a.b{font-size:15px;height:40px;margin:2px;box-sizing:border-box}
+a.b{display:inline-block;padding:10px;border:1px solid #888}#log{white-space:pre-wrap;font:12px monospace;border-top:1px solid #888}
+input[type=file]{width:48%}video,canvas,img{width:48%;max-height:130px}</style>
+<div>
+<button id=geo>Location</button><button id=noti>Notify</button><button id=cam>Camera</button><button id=mic>Mic</button>
+<button id=beep>Beep</button><button id=vid>Video</button><button id=vib>Vibrate</button><button id=clip>Clipboard</button>
+<button id=share>Share</button><button id=full>Fullscreen</button><button id=sens>Sensors</button><button id=info>Info</button>
+<button id=say>Speak</button><button id=alrt>Dialog</button>
+<a class=b id=dl1 href=/dl.bin download=compat10-test.bin>Download</a><a class=b id=dl2 download=compat10-blob.txt>Blob</a>
+</div>
+<input type=file id=f1><input type=file id=f2 accept='image/*'>
+<input type=date id=d><input type=color id=c><select id=s><option>one<option>two<option>three</select>
+<div><video id=v playsinline muted></video><img id=im></div>
+<div id=log style="white-space:pre-wrap;overflow-wrap:anywhere"></div>
+<script>
+var $=function(i){return document.getElementById(i)},out=$('log');
+function say(s){out.textContent=s+'\n'+out.textContent;new Image().src='/log?'+encodeURIComponent(s)}
+window.onerror=function(m){say('ERROR '+m)};
+function on(id,f){$(id).onclick=function(e){try{var p=f(e);if(p&&p.catch)p.catch(function(x){say(id+': FAILED '+x.name+' '+x.message)})}catch(x){say(id+': FAILED '+x)}}}
+on('geo',function(){say('location: asking');navigator.geolocation.getCurrentPosition(function(p){say('location: OK, accuracy '+p.coords.accuracy+' m')},
+ function(e){say('location: FAILED '+e.code+' '+e.message)},{timeout:40000,enableHighAccuracy:false})});
+on('noti',async function(){var p=await Notification.requestPermission();say('notification permission: '+p);
+ try{new Notification('compat10',{body:'Hello from Kiwi'})}catch(x){navigator.serviceWorker.register('/sw.js').then(function(){return navigator.serviceWorker.ready})
+ .then(function(r){return r.showNotification('compat10 test',{body:'Hello from Kiwi on KitKat',vibrate:[200,100,200]})}).then(function(){say('notification: sent')},function(y){say('notification: FAILED '+y)})}});
+async function media(what,c){var s=await navigator.mediaDevices.getUserMedia(c);say(what+': OK '+s.getTracks().map(function(t){return t.kind+' '+t.label+' '+JSON.stringify(t.getSettings())}));return s}
+on('cam',async function(){var s=await media('camera',{video:{facingMode:location.search=='?front'?'user':'environment'}});$('v').srcObject=s;await $('v').play();
+ setTimeout(function(){say('camera picture '+$('v').videoWidth+'x'+$('v').videoHeight+', frames '+$('v').getVideoPlaybackQuality().totalVideoFrames);},4000)});
+on('mic',async function(){var s=await media('microphone',{audio:true}),a=new AudioContext(),n=a.createAnalyser();a.createMediaStreamSource(s).connect(n);
+ var b=new Float32Array(n.fftSize),max=0,i=setInterval(function(){n.getFloatTimeDomainData(b);b.forEach(function(x){max=Math.max(max,Math.abs(x))})},100);
+ setTimeout(function(){clearInterval(i);s.getTracks().forEach(function(t){t.stop()});say('microphone loudest '+max.toFixed(4))},4000)});
+on('beep',async function(){var a=new AudioContext(),o=a.createOscillator(),g=a.createGain();g.gain.value=.3;o.frequency.value=660;o.connect(g);g.connect(a.destination);o.start();
+ await a.resume();var t=a.currentTime;setTimeout(function(){say('sound: '+a.state+', clock ran '+(a.currentTime-t).toFixed(2)+' s of 1.5, '+a.sampleRate+' Hz, latency '+a.baseLatency);o.stop()},1500)});
+on('vid',async function(){var v=$('v');v.srcObject=null;say('can play: h264 '+v.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"')+', vp9 '+v.canPlayType('video/webm; codecs="vp9"')+', hevc '+v.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"')+', aac '+v.canPlayType('audio/mp4; codecs="mp4a.40.2"'));
+ var m=document.createElement('canvas').getContext('2d'),t=0,i=setInterval(function(){m.fillStyle='hsl('+(t+=9)+',90%,50%)';m.fillRect(0,0,300,150)},40);
+ var r=new MediaRecorder(m.canvas.captureStream(25)),b=[];say('recorder: '+r.mimeType);r.ondataavailable=function(e){b.push(e.data)};
+ r.onstop=function(){clearInterval(i);v.src=URL.createObjectURL(new Blob(b,{type:r.mimeType}));v.play().then(function(){setTimeout(function(){say('video: '+v.videoWidth+'x'+v.videoHeight+' frames '+v.getVideoPlaybackQuality().totalVideoFrames)},2000)},function(x){say('video: FAILED '+x)})};
+ r.start();setTimeout(function(){r.stop()},2000)});
+on('vib',function(){say('vibrate: '+navigator.vibrate([200,100,200]))});
+on('clip',async function(){await navigator.clipboard.writeText('compat10 '+Date.now());say('clipboard: wrote');say('clipboard: read '+await navigator.clipboard.readText())});
+on('share',async function(){await navigator.share({title:'compat10',text:'Shared from Kiwi',url:'https://example.com/'});say('share: OK')});
+on('full',async function(){await document.documentElement.requestFullscreen();say('fullscreen: '+innerWidth+'x'+innerHeight);setTimeout(function(){document.exitFullscreen()},4000)});
+on('sens',function(){var n=0,l;window.addEventListener('devicemotion',function(e){n++;l=e.accelerationIncludingGravity});setTimeout(function(){say('motion: '+n+' events in 2 s '+(l?[l.x,l.y,l.z].map(function(x){return x&&x.toFixed(1)}):''))},2000)});
+on('info',async function(){var b=await navigator.getBattery();say('battery '+b.level*100+'% charging '+b.charging+', online '+navigator.onLine+', '+(navigator.connection||{}).type+', cores '+navigator.hardwareConcurrency+', '+Intl.DateTimeFormat().resolvedOptions().timeZone+', '+navigator.languages);
+ var d=await navigator.mediaDevices.enumerateDevices();say('devices '+d.map(function(x){return x.kind+' '+x.label}).join(', '));try{var w=await navigator.wakeLock.request('screen');say('wake lock OK');w.release()}catch(x){say('wake lock: '+x)}});
+on('say',function(){var v=speechSynthesis.getVoices();say('voices: '+v.length);speechSynthesis.speak(new SpeechSynthesisUtterance('Hello from KitKat'))});
+on('alrt',function(){say('dialog: '+prompt('Type something','abc'))});
+$('dl2').href=URL.createObjectURL(new Blob(['Hello from compat10\n'],{type:'text/plain'}));
+['f1','f2'].forEach(function(i){$(i).onchange=function(){var f=$(i).files[0];if(!f)return say(i+': nothing');say(i+': '+f.name+' '+f.size+' bytes '+f.type);
+ f.slice(0,65536).arrayBuffer().then(function(b){say(i+': read '+b.byteLength+' bytes')},function(x){say(i+': FAILED '+x)});if(i=='f2')$('im').src=URL.createObjectURL(f)}});
+['d','c','s'].forEach(function(i){$(i).onchange=function(){say(i+' = '+$(i).value)}});
+say('ready '+navigator.userAgent);
+</script>

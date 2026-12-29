@@ -1,0 +1,69 @@
+<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><style>body{font:11px/1.25 monospace;margin:4px}.f{color:#c00;font-weight:bold}.n{color:#777}button{font-size:15px;padding:7px;margin:2px}video{width:80px;height:45px}</style>
+<div><button id=b1>Screen</button><button id=b2>PiP</button><button id=b3>Lock turn</button><button id=b4>Contacts</button><button id=b5>Pay</button><button id=b6>Passkey</button><button id=b7>Install</button><button id=b8>Bluetooth</button><button id=b9>NFC</button><button id=b10>USB</button><button id=b11>Listen</button><button id=b12>Save file</button></div>
+<video id=v muted playsinline></video><canvas id=c width=320 height=240 hidden></canvas><div id=o></div>
+<script>
+var $=function(i){return document.getElementById(i)},all=[],o=$('o');
+function show(){all.sort(function(a,b){return a[0]-b[0]});o.innerHTML='';all.forEach(function(a){var d=document.createElement('div');d.className=['f','n',''][a[0]];d.textContent=['FAIL ','none ','ok   '][a[0]]+a[1]+': '+a[2];o.appendChild(d)})}
+function put(k,n,t){all.push([k,n,String(t)]);show()}
+function late(p,s){return Promise.race([p,new Promise(function(_,n){setTimeout(function(){n('no answer in '+s+' s')},s*1000)})])}
+var tests=[];function T(n,has,f){tests.push([n,has,f])}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function ev(t,e){return new Promise(function(r){t.addEventListener(e,r,{once:true})})}
+T('battery','getBattery' in navigator,async()=>{var b=await navigator.getBattery();return b.level+' '+b.charging});
+T('network info',!!navigator.connection,async()=>{var c=navigator.connection;return c.type+' '+c.effectiveType+' '+c.downlink});
+T('storage estimate',!!(navigator.storage||{}).estimate,async()=>{var e=await navigator.storage.estimate();return Math.round(e.quota/1e6)+' MB free to use'});
+T('private files (OPFS)',!!(navigator.storage||{}).getDirectory,async()=>{var d=await navigator.storage.getDirectory(),f=await d.getFileHandle('t',{create:true}),w=await f.createWritable();await w.write('abc');await w.close();return (await f.getFile()).size+' bytes'});
+T('indexedDB',!!self.indexedDB,async()=>{var r=indexedDB.open('t',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');await ev(r,'success');var t=r.result.transaction('s','readwrite');t.objectStore('s').put(new Blob(['x']),1);await ev(t,'complete');return 'written'});
+T('localStorage',true,async()=>{localStorage.t=5;return localStorage.t});
+T('service worker',!!navigator.serviceWorker,async()=>{await navigator.serviceWorker.register('/sw.js');var r=await navigator.serviceWorker.ready;return r.active.state});
+T('push service',!!self.PushManager,async()=>{var r=await navigator.serviceWorker.ready;return 'permission '+await r.pushManager.permissionState({userVisibleOnly:true,applicationServerKey:'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U'})});
+T('wake lock',!!navigator.wakeLock,async()=>{var w=await navigator.wakeLock.request('screen');await w.release();return 'got and released'});
+T('web locks',!!navigator.locks,()=>navigator.locks.request('x',async()=>'got'));
+T('webgl2',true,async()=>{var g=document.createElement('canvas').getContext('webgl2'),d=g.getExtension('WEBGL_debug_renderer_info');return g.getParameter(d?d.UNMASKED_RENDERER_WEBGL:g.RENDERER)});
+T('webgpu',!!navigator.gpu,async()=>{var a=await navigator.gpu.requestAdapter();return a?'adapter':'no adapter (needs Vulkan)'});
+T('offscreen canvas in worker',!!self.OffscreenCanvas,async()=>{var w=new Worker(URL.createObjectURL(new Blob(['var c=new OffscreenCanvas(9,9),x=c.getContext("2d");x.fillRect(0,0,9,9);c.convertToBlob().then(b=>postMessage(b.size))'])));return (await ev(w,'message')).data+' bytes'});
+T('webassembly + SIMD',!!self.WebAssembly,async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]))?'SIMD yes':'SIMD no');
+T('web crypto',!!(self.crypto||{}).subtle,async()=>{var k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign']);return (await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},k.privateKey,new Uint8Array(9))).byteLength+' byte signature'});
+T('audio worklet',!!self.AudioWorklet,async()=>{var a=new OfflineAudioContext(1,4410,44100);await a.audioWorklet.addModule(URL.createObjectURL(new Blob(['registerProcessor("p",class extends AudioWorkletProcessor{process(i,o){o[0][0].fill(.5);return true}})'],{type:'text/javascript'})));new AudioWorkletNode(a,'p').connect(a.destination);return (await a.startRendering()).getChannelData(0)[999]});
+T('speech voices',!!self.speechSynthesis,async()=>{speechSynthesis.getVoices();await wait(1500);return speechSynthesis.getVoices().length});
+T('devices',!!navigator.mediaDevices,async()=>(await navigator.mediaDevices.enumerateDevices()).map(d=>d.kind).join(' '));
+T('gamepads',!!navigator.getGamepads,async()=>navigator.getGamepads().length+' slots');
+T('media session',!!navigator.mediaSession,async()=>{navigator.mediaSession.metadata=new MediaMetadata({title:'t'});return 'set'});
+T('orientation',!!screen.orientation,async()=>screen.orientation.type+' '+screen.width+'x'+screen.height+' x'+devicePixelRatio);
+T('keyboard layout / IME',!!navigator.virtualKeyboard,async()=>'present');
+T('EME widevine',!!navigator.requestMediaKeySystemAccess,async()=>{var a=await navigator.requestMediaKeySystemAccess('com.widevine.alpha',[{initDataTypes:['cenc'],videoCapabilities:[{contentType:'video/mp4;codecs="avc1.42E01E"'}]}]);await a.createMediaKeys();return a.keySystem});
+T('media capabilities',!!navigator.mediaCapabilities,async()=>{var r=[];for(var c of [['h264','avc1.640028'],['hevc','hvc1.1.6.L93.B0'],['vp9','vp09.00.31.08'],['av1','av01.0.05M.08']]){var i=await navigator.mediaCapabilities.decodingInfo({type:'media-source',video:{contentType:(c[0]=='vp9'?'video/webm':'video/mp4')+';codecs="'+c[1]+'"',width:1280,height:720,bitrate:4e6,framerate:30}});r.push(c[0]+(i.supported?' yes':' no')+(i.powerEfficient?' hw':''))}return r.join(', ')});
+T('media source',!!self.MediaSource,async()=>{var m=new MediaSource(),v=document.createElement('video');v.src=URL.createObjectURL(m);await ev(m,'sourceopen');m.addSourceBuffer('video/mp4;codecs="avc1.42E01E"');return 'open'});
+function frames(n,f){var c=$('c').getContext('2d');for(var i=0;i<n;i++){c.fillStyle='hsl('+i*9+',90%,50%)';c.fillRect(0,0,320,240);f(new VideoFrame($('c'),{timestamp:i*33333}),i)}}
+for(let [n,c,hw] of [['h264 hardware','avc1.42001f','prefer-hardware'],['h264','avc1.42001f','no-preference'],['vp8','vp8','no-preference'],['vp9','vp09.00.10.08','no-preference']])
+T('encode '+n,!!self.VideoEncoder,async()=>{var cfg={codec:c,width:320,height:240,bitrate:5e5,framerate:30,hardwareAcceleration:hw},s=await VideoEncoder.isConfigSupported(cfg);if(!s.supported)throw 'not supported';var b=0,k=0,er;var e=new VideoEncoder({output:x=>{b+=x.byteLength;k++},error:x=>er=x});e.configure(cfg);frames(20,f=>{e.encode(f);f.close()});await e.flush();if(er)throw er;return k+' pictures, '+b+' bytes'});
+T('recorder',!!self.MediaRecorder,async()=>{var r=new MediaRecorder($('c').captureStream(25)),n=0;r.ondataavailable=e=>n+=e.data.size;var i=setInterval(()=>frames(1,f=>f.close()),40);r.start();await wait(1500);r.stop();await ev(r,'stop');clearInterval(i);if(!n)throw 'empty';return r.mimeType+' '+n+' bytes'});
+T('image decode (webp/avif)',!!self.createImageBitmap,async()=>{var i=new Image();i.src='data:image/webp;base64,UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA';await i.decode();var a=new Image();a.src='data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADybWV0YQAAAAAAAAAoaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAGxpYmF2aWYAAAAADnBpdG0AAAAAAAEAAAAeaWxvYwAAAABEAAABAAEAAAABAAABGgAAAB0AAAAoaWluZgAAAAAAAQAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAamlwcnAAAABLaXBjbwAAABRpc3BlAAAAAAAAAAIAAAACAAAAEHBpeGkAAAAAAwgICAAAAAxhdjFDgQ0MAAAAABNjb2xybmNseAACAAIAAYAAAAAXaXBtYQAAAAAAAAABAAEEAQKDBAAAACVtZGF0EgAKCBgANogQEAwgMg8f8D///8WfhwB8+ErK42A=';try{await a.decode();return 'webp, avif'}catch(x){return 'webp, no avif'}});
+T('webrtc call to itself',!!self.RTCPeerConnection,async()=>{var a=new RTCPeerConnection(),b=new RTCPeerConnection();a.onicecandidate=e=>e.candidate&&b.addIceCandidate(e.candidate);b.onicecandidate=e=>e.candidate&&a.addIceCandidate(e.candidate);var i=setInterval(()=>frames(1,f=>f.close()),40);$('c').captureStream(25).getTracks().forEach(t=>a.addTrack(t));var got=new Promise(r=>b.ontrack=e=>r(e.streams[0]||new MediaStream([e.track])));await a.setLocalDescription();await b.setRemoteDescription(a.localDescription);await b.setLocalDescription();await a.setRemoteDescription(b.localDescription);$('v').srcObject=await got;$('v').play().catch(()=>{});await wait(4000);clearInterval(i);var d='';(await b.getStats()).forEach(s=>{if(s.type=='inbound-rtp')d=s.framesDecoded+' pictures, '+s.decoderImplementation});(await a.getStats()).forEach(s=>{if(s.type=='outbound-rtp')d+=', '+s.encoderImplementation;});a.close();b.close();if(!d||d[0]=='0')throw 'no pictures '+d;return d});
+for(let n of ['Accelerometer','Gyroscope','LinearAccelerationSensor','GravitySensor','AbsoluteOrientationSensor','RelativeOrientationSensor','Magnetometer','AmbientLightSensor'])
+T(n,!!self[n],()=>new Promise((r,j)=>{var s=new self[n]({frequency:20}),k=0;s.onreading=()=>{if(++k>10){s.stop();r(s.quaternion?s.quaternion.map(x=>x.toFixed(2)):n=='AmbientLightSensor'?s.illuminance:[s.x,s.y,s.z].map(x=>x.toFixed(2)))}};s.onerror=e=>j(e.error.name+' '+e.error.message);s.start()}));
+T('device orientation',true,async()=>{var e=await ev(window,'deviceorientation');if(e.beta===null)throw 'empty';return [e.alpha,e.beta,e.gamma].map(x=>x&&x.toFixed(0))});
+T('compass orientation',true,async()=>{var e=await ev(window,'deviceorientationabsolute');if(e.alpha===null)throw 'empty';return [e.alpha,e.beta,e.gamma].map(x=>x&&x.toFixed(0))});
+T('bluetooth ready',!!navigator.bluetooth,async()=>{var a=await navigator.bluetooth.getAvailability();return a?'available':'not available'});
+T('usb',!!navigator.usb,async()=>(await navigator.usb.getDevices()).length+' allowed devices');
+T('nfc',!!self.NDEFReader,async()=>'present');
+T('passkeys',!!self.PublicKeyCredential,async()=>'platform key '+await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());
+T('barcode / face detection',!!self.BarcodeDetector,async()=>(await BarcodeDetector.getSupportedFormats()).length+' formats');
+T('idle callback, fonts',true,async()=>{await document.fonts.ready;await new Promise(r=>requestIdleCallback(r));return document.fonts.check('12px sans-serif')});
+T('permissions',!!navigator.permissions,async()=>{var r=[];for(var n of ['geolocation','notifications','camera','microphone','clipboard-read','nfc','midi','accelerometer','background-sync','persistent-storage'])try{r.push(n+' '+(await navigator.permissions.query({name:n})).state)}catch(x){r.push(n+' ?')}return r.join(', ')});
+T('midi',!!navigator.requestMIDIAccess,async()=>{var m=await navigator.requestMIDIAccess();return m.inputs.size+' inputs'});
+(async()=>{for(var t of tests){if(!t[1]){put(1,t[0],'not in this browser');continue}try{put(2,t[0],await late(t[2](),20))}catch(x){put(0,t[0],x&&x.name?x.name+' '+x.message:x)}}put(0,'DONE',tests.length+' tests, '+all.filter(a=>a[0]==2).length+' ok')})();
+function B(i,n,f){$(i).onclick=function(){late(f(),30).then(function(r){put(2,'* '+n,r)},function(x){put(0,'* '+n,x&&x.name?x.name+' '+x.message:x)})}}
+B('b1','screen capture',async()=>{var s=await navigator.mediaDevices.getDisplayMedia({video:true});$('v').srcObject=s;await $('v').play();await wait(1500);return $('v').videoWidth+'x'+$('v').videoHeight});
+B('b2','picture in picture',async()=>{if(!$('v').srcObject){$('v').srcObject=$('c').captureStream(25);setInterval(()=>frames(1,f=>f.close()),40)}await $('v').play();await $('v').requestPictureInPicture();return 'open'});
+B('b3','turn lock',async()=>{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape');await wait(2500);var r=innerWidth+'x'+innerHeight;screen.orientation.unlock();await document.exitFullscreen();return r});
+B('b4','contacts',async()=>(await navigator.contacts.select(['name'],{multiple:true})).length+' chosen');
+B('b5','payment',async()=>{var p=new PaymentRequest([{supportedMethods:'https://google.com/pay',data:{}}],{total:{label:'t',amount:{currency:'EUR',value:'0.01'}}});return 'can pay '+await p.canMakePayment()});
+B('b6','passkey',async()=>{await navigator.credentials.create({publicKey:{challenge:new Uint8Array(16),rp:{name:'t'},user:{id:new Uint8Array(8),name:'t',displayName:'t'},pubKeyCredParams:[{type:'public-key',alg:-7}]}});return 'made'});
+B('b7','speaker choice',async()=>(await navigator.mediaDevices.enumerateDevices()).length);
+B('b8','bluetooth chooser',async()=>(await navigator.bluetooth.requestDevice({acceptAllDevices:true})).name);
+B('b9','nfc scan',async()=>{await new NDEFReader().scan();return 'scanning'});
+B('b10','usb chooser',async()=>(await navigator.usb.requestDevice({filters:[]})).productName);
+B('b11','speech recognition',()=>new Promise((r,j)=>{var s=new (self.SpeechRecognition||webkitSpeechRecognition)();s.onresult=e=>r(e.results[0][0].transcript);s.onerror=e=>j(e.error);s.start()}));
+B('b12','save file',async()=>{var h=await showSaveFilePicker({suggestedName:'compat10.txt'}),w=await h.createWritable();await w.write('hello');await w.close();return h.name});
+</script>

@@ -1,0 +1,8 @@
+<!doctype html><meta name=viewport content="width=device-width"><pre id=o style="font:15px monospace"></pre><script>
+var R={},N={};function set(n,v){R[n]=v;N[n]=(N[n]||0)+1}
+['Magnetometer','Accelerometer','Gyroscope','LinearAccelerationSensor','GravitySensor','AbsoluteOrientationSensor','RelativeOrientationSensor'].forEach(function(n){
+ if(!self[n])return set(n,'missing');R[n]='-';N[n]=0;try{var s=new self[n]({frequency:20});s.onreading=function(){set(n,(s.quaternion||[s.x,s.y,s.z]).map(function(x){return x.toFixed(2)}).join(' '))};s.onerror=function(e){R[n]='ERROR '+e.error.name+' '+e.error.message};s.start()}catch(x){R[n]=x}});
+var f=function(a){return a?[a.x===undefined?a.alpha:a.x,a.y===undefined?a.beta:a.y,a.z===undefined?a.gamma:a.z].map(function(x){return x==null?x:x.toFixed(1)}).join(' '):a};
+addEventListener('devicemotion',function(e){set('motion +gravity',f(e.accelerationIncludingGravity));set('motion',f(e.acceleration));set('turning',f(e.rotationRate))});
+addEventListener('deviceorientation',function(e){set('orientation',f(e))});addEventListener('deviceorientationabsolute',function(e){set('compass',f(e))});
+setInterval(function(){document.getElementById('o').textContent=Object.keys(R).map(function(k){return k+' ('+N[k]+')\n   '+R[k]}).join('\n')},300)</script>

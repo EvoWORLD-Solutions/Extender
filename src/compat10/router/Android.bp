@@ -1,0 +1,17 @@
+// Xposed module: KitKat activity manager start chosen app by Android 10 zygote
+// location service use it too
+filegroup {
+    name: "compat10-newtls",
+    srcs: ["src/com/compat10/router/NewTls.java"],
+}
+
+android_app {
+    name: "Compat10Router",
+    srcs: ["src/**/*.java"],
+    libs: ["compat10-xposed-api"],
+    sdk_version: "19",
+    min_sdk_version: "19",
+    asset_dirs: ["assets"],
+    optimize: { enabled: false },
+    dex_preopt: { enabled: false },
+}

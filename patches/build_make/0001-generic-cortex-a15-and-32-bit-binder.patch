@@ -1,0 +1,22 @@
+diff --git a/target/board/generic/BoardConfig.mk b/target/board/generic/BoardConfig.mk
+index 8624ed7..5a94339 100644
+--- a/target/board/generic/BoardConfig.mk
++++ b/target/board/generic/BoardConfig.mk
+@@ -25,13 +25,16 @@ TARGET_ARCH := arm
+ # as performant as the mainstream 64-bit devices and the performance
+ # provided by NEON is important for them to pass related CTS tests.
+ TARGET_ARCH_VARIANT := armv7-a-neon
+-TARGET_CPU_VARIANT := generic
++TARGET_CPU_VARIANT := cortex-a15
+ TARGET_CPU_ABI := armeabi-v7a
+ TARGET_CPU_ABI2 := armeabi
+ 
+ include build/make/target/board/BoardConfigGsiCommon.mk
+ include build/make/target/board/BoardConfigEmuCommon.mk
+ 
++# compat10: KitKat kernel has binder protocol 7 (32-bit)
++TARGET_USES_64_BIT_BINDER :=
++
+ BOARD_USERDATAIMAGE_PARTITION_SIZE := 576716800
+ 
+ # Wifi.

@@ -1,0 +1,5 @@
+cc_binary {
+    name: "compat10_zygote",
+    srcs: ["zygote.cpp"],
+    cflags: ["-Wall", "-Werror"],
+}

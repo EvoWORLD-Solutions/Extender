@@ -1,0 +1,7 @@
+// print sensor values: compat10_sensors <seconds> <period in us> <type>...   test only
+cc_binary {
+    name: "compat10_sensors",
+    srcs: ["main.cpp"],
+    cflags: ["-Wall", "-Werror"],
+    shared_libs: ["libsensor", "libutils", "libbinder", "liblog"],
+}

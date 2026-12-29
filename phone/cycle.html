@@ -1,0 +1,4 @@
+<!doctype html><meta name=viewport content="width=device-width"><style>body{font:16px sans-serif}video{width:100%}</style><div id=d></div><pre id=o></pre><script>
+var n=0,ok=0,bad=0,f=location.search.slice(1)||'h264.mp4',d=document.getElementById('d');
+function next(){var v=document.createElement('video');v.muted=true;v.playsInline=true;d.appendChild(v);v.src=f+'?'+n;v.play().catch(function(){});n++;
+setTimeout(function(){v.getVideoPlaybackQuality().totalVideoFrames>10?ok++:bad++;v.pause();v.removeAttribute('src');v.load();v.remove();document.getElementById('o').textContent=f+': '+n+' videos, '+ok+' played, '+bad+' failed';next()},2500)}next();</script>

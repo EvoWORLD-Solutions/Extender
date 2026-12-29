@@ -1,0 +1,2 @@
+com.android.media com.android.conscrypt init.environ.rc compat10_zygote compat10_gltest compat10_wintest compat10-tests
+libstdc++ libaaudio libamidi libGLESv1_CM libGLESv2 libGLESv3 libEGL libicui18n libnativewindow libsync libz libprocessgroup keystore mediaserver mediaextractor libstagefright_softomx_plugin libstagefright_soft_opusdec libstagefright_soft_aacdec libstagefright_soft_vpxdec

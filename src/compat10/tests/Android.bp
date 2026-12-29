@@ -1,0 +1,7 @@
+// Java test programs for compat10 tree. test only
+java_library {
+    name: "compat10-tests",
+    srcs: ["src/**/*.java"],
+    platform_apis: true,
+    installable: true,
+}

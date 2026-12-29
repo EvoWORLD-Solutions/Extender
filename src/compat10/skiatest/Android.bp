@@ -1,0 +1,9 @@
+cc_binary {
+    name: "compat10_skiatest",
+    defaults: ["skia_deps"],
+    srcs: ["skiatest.cpp"],
+    cflags: ["-Wall", "-Werror", "-Wno-unused-parameter", "-DGL_GLEXT_PROTOTYPES", "-DEGL_EGLEXT_PROTOTYPES"],
+    cpp_std: "experimental",
+    static_libs: ["libskia"],
+    shared_libs: ["libEGL", "libGLESv2", "libGLESv3", "liblog", "libui", "libutils"],
+}

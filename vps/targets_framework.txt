@@ -1,0 +1,6 @@
+framework ext telephony-common voip-common ims-common updatable-media android.test.base android.test.runner android.test.mock
+framework-res services ethernet-service wifi-service com.android.location.provider app_process libandroid_runtime libandroid_servers
+libandroid libhwui libmedia_jni libwebviewchromium_loader libwebviewchromium_plat_support libcompiler_rt libjnigraphics libsoundpool
+libOpenSLES libOpenMAXAL libvulkan libRS org.apache.http.legacy fonts.xml android.hidl.base-V1.0-java android.hidl.manager-V1.0-java
+am pm wm input settings svc content cmd uiautomator framework-sysconfig.xml platform.xml privapp-permissions-platform.xml
+webview SettingsProvider ExtShared ExtServices Roboto-Regular.ttf libicuuc libaaudio libcamera2ndk libmediandk libneuralnetworks libbinder_ndk libaudioeffect_jni libdrmframework_jni libfilterfw libfilterpack_imageproc librs_jni
